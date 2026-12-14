@@ -26,6 +26,16 @@ python3 -m http.server 8282
 
 Depuis le même réseau, ouvre `http://ADRESSE-IP-DE-L-ORDINATEUR:8282` sur ton téléphone. Les commandes tactiles apparaissent à l’écran.
 
+### Jouer avec GitHub Pages
+
+Le fichier `index.html` est le point d’entrée du site. Dans les réglages du dépôt,
+ouvre **Settings → Pages**, puis choisis **Deploy from a branch**, la branche
+`main` et le dossier `/ (root)`. Une fois le site publié, le jeu sera accessible
+à l’adresse `https://pyrou.github.io/sunset-drift/`.
+
+La carte et la recherche en ligne utilisent des services externes ; les quartiers
+de départ restent disponibles si ces services ne répondent pas.
+
 ## 🕹️ Commandes
 
 | Action | Clavier |
