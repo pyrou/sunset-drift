@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#191729" />
+    <title>Sunset Drift</title>
+    <style>
+      @font-face {
+        font-family: Race;
+        src: url(fonts/files/racing-sans-one-latin-400-normal.woff2);
+      }
+      * {
+        box-sizing: border-box;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        background: #29283e;
+        color: white;
+        overflow: hidden;
+        font:
+          16px Race,
+          Arial;
+        --gold: #ffda35;
+        --dark: #161426;
+        --top: max(22px, env(safe-area-inset-top));
+        --edge: max(
+          26px,
+          env(safe-area-inset-left),
+          env(safe-area-inset-right)
+        );
+        --bottom: max(24px, env(safe-area-inset-bottom));
+      }
+      #city {
+        display: block;
+        width: 100vw;
+        height: 100dvh;
+      }
+      #logo,
+      nav,
+      #panel,
+      #speed,
+      #map,
+      #help,
+      #touch,
+      #pop {
+        position: absolute;
+      }
+      #logo {
+        top: var(--top);
+        left: var(--edge);
+        font-size: 42px;
+        line-height: 0.75;
+        transform: rotate(-6deg);
+        letter-spacing: -2px;
+        isolation: isolate;
+        text-shadow:
+          0 5px #171427,
+          2px 8px #f54b69;
+        pointer-events: none;
+      }
+      #logo span {
+        display: block;
+        font-size: 53px;
+        color: var(--gold);
+        margin-left: 31px;
+      }
+      #logo div,
+      #logo span {
+        -webkit-text-stroke: 7px var(--dark);
+        paint-order: stroke fill;
+      }
+      #logo:before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        background: linear-gradient(#fff575, #ff7845 52%, #ff226b);
+        width: 88px;
+        height: 88px;
+        border-radius: 100%;
+        left: 44px;
+        top: -11px;
+        mask-image: linear-gradient(
+          black 36%,
+          transparent 36% 39%,
+          black 39% 48%,
+          transparent 48% 52%,
+          black 52% 60%,
+          transparent 60% 65%,
+          black 65% 71%,
+          transparent 71% 76%,
+          black 76%
+        );
+      }
+      nav {
+        top: var(--top);
+        right: var(--edge);
+        display: flex;
+        gap: 12px;
+      }
+      button {
+        color: white;
+        background: #181629ed;
+        border: 2px solid #ffffff47;
+        border-radius: 13px;
+        font:
+          18px Race,
+          Arial;
+        cursor: pointer;
+        box-shadow: 0 4px #0f0d20aa;
+        display: grid;
+        place-items: center;
+      }
+      button:hover {
+        border-color: white;
+      }
+      button:active,
+      button.down {
+        transform: translateY(3px);
+        box-shadow: none;
+        background: #d34a59;
+      }
+      nav button {
+        width: 48px;
+        height: 48px;
+      }
+      svg {
+        width: 24px;
+        fill: currentColor;
+      }
+      #sound.on #muted,
+      #sound:not(.on) #waves {
+        display: none;
+      }
+      #panel,
+      #help,
+      #pop {
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        text-align: center;
+      }
+      #panel {
+        top: var(--top);
+        filter: drop-shadow(0 4px 2px #14102455);
+      }
+      #panel div {
+        background: #171427f5;
+        clip-path: polygon(0 0, 100% 0, calc(100% - 19px) 100%, 19px 100%);
+        padding: 7px 40px 10px;
+        line-height: 1;
+        border-bottom: 4px solid var(--gold);
+      }
+      small {
+        font: 900 11px Arial;
+        letter-spacing: 2px;
+        color: var(--gold);
+      }
+      #points {
+        font-size: 38px;
+        display: block;
+        font-variant-numeric: tabular-nums;
+      }
+      #pop {
+        top: 27%;
+        color: var(--gold);
+        font-size: 36px;
+        -webkit-text-stroke: 6px var(--dark);
+        paint-order: stroke fill;
+      }
+      #map {
+        left: var(--edge);
+        bottom: var(--bottom);
+        width: 160px;
+        border-radius: 50%;
+        border: 5px solid var(--dark);
+        box-shadow:
+          0 0 0 2px #fffa,
+          0 6px 12px #100d2499;
+      }
+      #speed {
+        bottom: var(--bottom);
+        right: var(--edge);
+        text-align: right;
+        padding: 0 19px 14px 36px;
+        background: #171427ed;
+        clip-path: polygon(29px 0, 100% 0, 100% 100%, 0 100%);
+      }
+      #velocity {
+        font-size: 60px;
+        line-height: 1.15;
+        margin-right: 8px;
+      }
+      #bar {
+        transform: skew(-17deg);
+        height: 12px;
+        background: linear-gradient(
+          90deg,
+          var(--gold) var(--v),
+          #49465b var(--v)
+        );
+        mask: repeating-linear-gradient(
+          90deg,
+          black 0 8px,
+          transparent 8px 11px
+        );
+        width: 173px;
+      }
+      #help {
+        bottom: var(--bottom);
+        background: #161426e8;
+        padding: 12px 19px;
+        border-radius: 14px;
+        font: 700 13px Arial;
+        transition: opacity 0.4s;
+      }
+      kbd {
+        display: inline-block;
+        background: #fffaef;
+        color: #201e31;
+        padding: 4px 7px;
+        border-radius: 5px;
+        margin: 0 3px;
+        box-shadow: 0 2px #aaa4af;
+        font: bold 12px Arial;
+      }
+      #touch {
+        display: none;
+        inset: auto var(--edge) var(--bottom);
+        justify-content: space-between;
+      }
+      #touch div {
+        display: flex;
+        gap: 8px;
+        align-items: end;
+      }
+      #touch button {
+        width: 68px;
+        height: 74px;
+        font-size: 34px;
+        background: #19162bbf;
+        border-color: #fff9;
+        border-radius: 22px;
+      }
+      #touch #slide {
+        font-size: 16px;
+        color: var(--gold);
+      }
+      #touch #gas {
+        height: 94px;
+        color: var(--dark);
+        background: #ffdb39ed;
+      }
+      #touch .down {
+        opacity: 0.64;
+      }
+      dialog {
+        background: var(--dark);
+        color: white;
+        border: 2px solid #ffffff55;
+        border-radius: 22px;
+        padding: 24px;
+        text-align: center;
+        width: min(366px, 92vw);
+      }
+      dialog::backdrop {
+        background: #14112499;
+      }
+      h1 {
+        margin: 0;
+        color: var(--gold);
+      }
+      p {
+        font: 16px/1.5 Arial;
+      }
+      dialog button {
+        width: 100%;
+        margin-top: 11px;
+        padding: 9px;
+      }
+      #resume {
+        background: var(--gold);
+        color: var(--dark);
+      }
+      @media (max-width: 850px) {
+        #help {
+          display: none;
+        }
+      }
+      @media (pointer: coarse), (max-width: 680px) {
+        body {
+          --edge: max(
+            12px,
+            env(safe-area-inset-left),
+            env(safe-area-inset-right)
+          );
+          --top: max(14px, env(safe-area-inset-top));
+          --bottom: max(14px, env(safe-area-inset-bottom));
+        }
+        #touch {
+          display: flex;
+        }
+        #help {
+          display: none;
+        }
+        #logo {
+          transform-origin: top left;
+          transform: scale(0.57) rotate(-6deg);
+        }
+        nav {
+          gap: 6px;
+        }
+        nav button {
+          width: 37px;
+          height: 37px;
+          border-radius: 10px;
+        }
+        svg {
+          width: 19px;
+        }
+        #panel {
+          transform: translateX(-50%) scale(0.64);
+          transform-origin: top;
+        }
+        #map {
+          width: 98px;
+          bottom: calc(var(--bottom) + 99px);
+          border-width: 3px;
+        }
+        #speed {
+          transform: scale(0.56);
+          transform-origin: bottom right;
+          bottom: calc(var(--bottom) + 108px);
+        }
+        #pop {
+          font-size: 26px;
+        }
+      }
+      @media (max-width: 530px) {
+        #touch button {
+          width: 16vw;
+          height: 68px;
+        }
+        #touch div {
+          gap: 5px;
+        }
+        #touch #gas {
+          height: 84px;
+        }
+      }
+      @media (max-width: 368px) {
+        #logo {
+          transform: scale(0.45) rotate(-6deg);
+        }
+        #panel {
+          transform: translateX(-50%) scale(0.52);
+        }
+        nav {
+          gap: 3px;
+        }
+        nav button {
+          width: 32px;
+          height: 32px;
+        }
+      }
+      @media (max-height: 500px) {
+        #map {
+          width: 80px;
+        }
+        #touch button {
+          height: 58px;
+        }
+        #touch #gas {
+          height: 72px;
+        }
+        #speed,
+        #map {
+          bottom: calc(var(--bottom) + 82px);
+        }
+        dialog {
+          padding: 10px;
+        }
+        p {
+          margin: 6px;
+        }
+      }
+      #bodywork {
+        font: 900 14px Arial;
+        letter-spacing: 1px;
+        margin-top: 8px;
+      }
+      #repair:disabled {
+        display: none;
+      }
+      @media (pointer: coarse), (max-width: 680px) {
+        #bodywork {
+          font-size: 19px;
+        }
+      }
+      #choose {
+        position: absolute;
+        top: calc(var(--top) + 99px);
+        left: var(--edge);
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 11px;
+        padding: 10px 15px 11px 11px;
+        background: #161426ef;
+        color: var(--gold);
+        max-width: min(320px, 40vw);
+      }
+      #choose span {
+        min-width: 0;
+      }
+      #choose strong,
+      #street {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #choose strong {
+        font:
+          22px/1.1 Race,
+          Arial;
+      }
+      #street {
+        font: 700 13px Arial;
+        padding-top: 4px;
+        color: white;
+      }
+      #choose svg {
+        flex-shrink: 0;
+      }
+      #loading {
+        position: absolute;
+        top: calc(var(--top) + 70px);
+        right: var(--edge);
+        font: bold 12px Arial;
+        background: #181629da;
+        border-radius: 8px;
+      }
+      #loading:not(:empty) {
+        padding: 6px;
+      }
+      #credits {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        background: #161426cd;
+        font: 11px Arial;
+        padding: 2px 6px;
+      }
+      #credits a {
+        color: white;
+      }
+      #map {
+        cursor: pointer;
+      }
+      #places {
+        width: min(490px, 94vw);
+        overflow: auto;
+        max-height: 92dvh;
+      }
+      #places,
+      #places * {
+        touch-action: pan-y;
+      }
+      #lookup,
+      #presets {
+        display: flex;
+        gap: 7px;
+      }
+      #lookup input {
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+        border: 0;
+        border-radius: 11px;
+        background: #fff9e9;
+        font: 16px Arial;
+        user-select: text;
+        -webkit-user-select: text;
+        touch-action: auto;
+      }
+      #lookup button {
+        width: 54px;
+        background: var(--gold);
+        color: var(--dark);
+        margin: 0;
+        font: 900 24px Arial;
+      }
+      #presets button {
+        color: var(--gold);
+        font-size: clamp(14px, 4vw, 19px);
+        white-space: nowrap;
+        padding: 10px 3px;
+      }
+      #results button {
+        font: 700 15px Arial;
+        text-align: left;
+        display: block;
+        padding: 13px;
+      }
+      #results button:hover {
+        background: #494069;
+      }
+      #status:not(:empty) {
+        padding-top: 16px;
+        color: var(--gold);
+      }
+      .info {
+        font-size: 13px;
+        color: #c5c1d3;
+      }
+      #source {
+        color: #69f6c2;
+        font: 700 13px Arial;
+      }
+      @media (pointer: coarse), (max-width: 680px) {
+        #choose {
+          gap: 4px;
+          top: calc(var(--top) + 57px);
+          padding: 6px 8px;
+          max-width: 46vw;
+        }
+        #choose strong {
+          font-size: 16px;
+        }
+        #choose svg {
+          width: 16px;
+        }
+        #street {
+          font-size: 11px;
+        }
+        #credits {
+          font-size: 9px;
+        }
+        #loading {
+          top: calc(var(--top) + 51px);
+          font-size: 10px;
+        }
+      }
+      #overview {
+        width: 100%;
+        border-radius: 12px;
+        cursor: crosshair;
+      }
+      #roundStart {
+        color: #50dfbb;
+        font-size: 16px;
+        margin-top: 3px;
+      }
+      #roundStart[hidden] {
+        display: none;
+      }
+      #results:not(:empty) + #localPlan {
+        display: none;
+      }
+      #places .info {
+        margin: 12px 0;
+      }
+      #garageBtn {
+        position: absolute;
+        top: calc(var(--top) + 60px);
+        right: var(--edge);
+        padding: 8px 13px;
+        color: var(--gold);
+        line-height: 1;
+      }
+      #model {
+        color: white;
+        font: 700 12px Arial;
+        margin-top: 5px;
+      }
+      #loading {
+        top: calc(var(--top) + 124px);
+      }
+      #garage {
+        width: min(640px, 95vw);
+        max-height: 93dvh;
+        padding: 18px;
+        overflow: auto;
+      }
+      #garage,
+      #garage * {
+        touch-action: pan-y;
+      }
+      #garage h1 {
+        margin: 0;
+      }
+      #fleet {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 12px 0;
+      }
+      #fleet button {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        text-align: left;
+        gap: 5px;
+        margin: 0;
+        padding: 12px;
+        background: #28263b;
+      }
+      #fleet button[aria-pressed="true"] {
+        border-color: var(--gold);
+        background: #36314a;
+      }
+      #fleet button:hover {
+        border-color: white;
+      }
+      #fleet strong {
+        font:
+          24px/1 Race,
+          Arial;
+      }
+      #fleet span,
+      #garageNote {
+        font: 14px/1.28 Arial;
+        color: #dedbe7;
+      }
+      #fleet b {
+        font:
+          18px Race,
+          Arial;
+        color: var(--gold);
+      }
+      #fleet canvas {
+        width: 100%;
+        height: 62px;
+        object-fit: contain;
+        background: repeating-linear-gradient(
+          120deg,
+          #1d1b2e,
+          #1d1b2e 10px,
+          #222033 10px,
+          #222033 20px
+        );
+        border-radius: 8px;
+      }
+      #instrument {
+        font: 900 15px Arial;
+        margin-top: 6px;
+        color: var(--gold);
+      }
+      #dismiss {
+        font-size: 17px;
+      }
+      @media (pointer: coarse), (max-width: 680px) {
+        #garageBtn {
+          top: calc(var(--top) + 55px);
+          font-size: 15px;
+          padding: 6px 9px;
+        }
+        #model {
+          font-size: 11px;
+        }
+        #loading {
+          top: calc(var(--top) + 112px);
+        }
+        #garage {
+          padding: 10px;
+        }
+        #fleet {
+          gap: 7px;
+        }
+        #fleet button {
+          padding: 8px;
+        }
+        #fleet strong {
+          font-size: 20px;
+        }
+        #fleet span,
+        #garageNote {
+          font-size: 12px;
+        }
+        #fleet canvas {
+          height: 44px;
+        }
+        #instrument {
+          font-size: 20px;
+        }
+      }
+      @media (max-height: 500px) and (min-width: 680px) {
+        #garage {
+          width: 96vw;
+          padding: 9px;
+        }
+        #garage h1 {
+          font-size: 24px;
+        }
+        #fleet {
+          grid-template-columns: repeat(4, 1fr);
+          margin: 7px 0;
+        }
+        #dismiss {
+          padding: 5px;
+        }
+      }
+      #zoom {
+        position: absolute;
+        z-index: 1;
+        right: var(--edge);
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        background: #161426e8;
+        border: 2px solid #ffffff47;
+        border-radius: 14px;
+        box-shadow: 0 4px #0f0d2066;
+        overflow: hidden;
+      }
+      #zoom button {
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        border-radius: 0;
+        width: 54px;
+        height: 44px;
+        font: bold 25px Arial;
+      }
+      #zoom button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      #zoom button:enabled:hover {
+        background: #ffffff19;
+      }
+      #zoom button:enabled:active {
+        background: #d34a59;
+        transform: none;
+      }
+      #zoom #zoomReset {
+        color: var(--gold);
+        font: 900 12px Arial;
+        height: 38px;
+        border-block: 1px solid #ffffff29;
+      }
+      @media (max-height: 560px), (orientation: portrait) {
+        #zoom {
+          flex-direction: row;
+          right: 50%;
+          transform: translateX(50%);
+          top: auto;
+          bottom: calc(var(--bottom) + 10px);
+        }
+        #zoom button {
+          width: 44px;
+        }
+        #zoom #zoomReset {
+          width: 52px;
+          height: 44px;
+          border-block: none;
+          border-inline: 1px solid #ffffff29;
+        }
+        #help {
+          display: none;
+        }
+      }
+      @media (max-height: 560px) and (pointer: coarse),
+        (max-height: 560px) and (max-width: 680px) {
+        #zoom {
+          right: calc(50% + 37px);
+        }
+      }
+      @media (max-height: 560px) and (max-width: 545px), (orientation: portrait) {
+        #zoom {
+          right: var(--edge);
+          transform: none;
+          top: calc(var(--top) + 121px);
+          bottom: auto;
+        }
+        #loading {
+          top: calc(var(--top) + 175px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="city"></canvas>
+    <div id="logo">
+      <div>SUNSET</div>
+      <span>DRIFT</span>
+    </div>
+    <div id="panel">
+      <div><small>SCORE</small><span id="points">000000</span></div>
+    </div>
+    <button id="choose" aria-label="Changer de lieu">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M12 1C6 1 3 5.2 3 10c0 5 9 13 9 13s9-8 9-13c0-4.8-3-9-9-9m0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8"
+          fill-rule="evenodd"
+        />
+      </svg>
+      <span
+        ><strong id="location">Choisir un lieu</strong
+        ><span id="street"></span></span
+      ><b>⌄</b>
+    </button>
+    <div id="loading"></div>
+    <div id="credits">
+      ©
+      <a
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener"
+        >OpenStreetMap</a
+      >
+      ·
+      <a href="https://openfreemap.org/" target="_blank" rel="noopener"
+        >OpenFreeMap</a
+      >
+      · OpenMapTiles
+    </div>
+    <dialog id="places">
+      <h1>Où veux-tu rouler ?</h1>
+      <p>Choisis une ville, un circuit, une adresse ou des coordonnées GPS.</p>
+      <form id="lookup">
+        <input
+          type="search"
+          enterkeyhint="search"
+          id="query"
+          aria-label="Lieu ou coordonnées"
+          placeholder="Lyon, Tokyo, 47.81, 7.18…"
+          autocomplete="off"
+          maxlength="160"
+          required
+        />
+        <button aria-label="Rechercher">→</button>
+      </form>
+      <div id="presets"></div>
+      <div id="status" role="status"></div>
+      <div id="results"></div>
+      <div id="localPlan">
+        <p class="info">
+          Touche une rue pour y démarrer ·
+          <span style="color: #ff7997">● Feu</span> ·
+          <span style="color: #50dfbb">● Giratoire</span>
+        </p>
+        <canvas id="overview" width="800" height="400"></canvas
+        ><button id="roundStart">Rejoindre un giratoire</button>
+      </div>
+      <p class="info">
+        Photon reçoit la recherche, OpenFreeMap et Overpass VK les secteurs
+        consultés. Le trafic et les cycles des feux sont simulés. Changer de
+        lieu démarre une nouvelle partie.
+      </p>
+      <button id="back" autofocus>Retour</button>
+    </dialog>
+    <nav>
+      <button id="sound" aria-label="Activer le son">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 9h4l6-5v16l-6-5H2z" />
+          <g
+            stroke="currentColor"
+            fill="none"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          >
+            <path id="muted" d="m16 9 6 6m0-6-6 6" />
+            <path id="waves" d="M16 9q3 3 0 6m3-10q6 7 0 14" />
+          </g>
+        </svg>
+      </button>
+      <button id="pause" aria-label="Pause">
+        <svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z" /></svg>
+      </button>
+    </nav>
+    <button id="garageBtn" aria-label="Garage" title="Garage (G)">
+      Garage<span id="model"></span>
+    </button>
+    <dialog id="garage">
+      <h1>Garage</h1>
+      <div id="fleet"></div>
+      <div id="garageNote"></div>
+      <button id="dismiss">Retour</button>
+    </dialog>
+    <div id="zoom" role="group" aria-label="Zoom de la caméra">
+      <button id="zoomOut" aria-label="Dézoomer" title="Dézoomer (−)">−</button>
+      <button
+        id="zoomReset"
+        aria-live="polite"
+        title="Réinitialiser le zoom (0)"
+      >
+        100 %
+      </button>
+      <button id="zoomIn" aria-label="Zoomer" title="Zoomer (+)">+</button>
+    </div>
+    <div id="pop"></div>
+    <canvas id="map" width="300" height="300"></canvas>
+    <div id="speed">
+      <span id="velocity">000</span><small>KM/H</small>
+      <div id="bar"></div>
+      <div id="bodywork"></div>
+      <div id="instrument" hidden></div>
+    </div>
+    <div id="help">
+      <kbd>↑</kbd><kbd>↓</kbd> Accélérer / Freiner　 <kbd>←</kbd
+      ><kbd>→</kbd> Tourner　 <kbd>ESPACE</kbd> <span id="action">Drift</span>
+    </div>
+    <div id="touch">
+      <div>
+        <button data-key="ArrowLeft" aria-label="Gauche">❮</button
+        ><button data-key="ArrowRight" aria-label="Droite">❯</button>
+      </div>
+      <div>
+        <button id="slide" data-key="Space">DRIFT</button
+        ><button data-key="ArrowDown" aria-label="Frein et marche arrière">
+          ↓</button
+        ><button id="gas" data-key="ArrowUp" aria-label="Accélérer">↑</button>
+      </div>
+    </div>
+    <dialog id="menu">
+      <h1>Pause</h1>
+      <div id="record"></div>
+      <div id="source"></div>
+      <p id="tips"></p>
+      <button id="resume">Reprendre</button
+      ><button id="repair">Réparer sur place</button
+      ><button id="restart">Nouvelle partie</button>
+    </dialog>
+    <script src="art.js"></script>
+    <script src="game.js"></script>
+    <script src="vendor/decoder.min.js"></script>
+    <script src="starts.js"></script>
+    <script src="controls.js"></script>
+    <script src="traffic.js"></script>
+    <script src="vehicles.js"></script>
+    <script src="osm.js"></script>
+  </body>
+</html>
